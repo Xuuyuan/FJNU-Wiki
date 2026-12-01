@@ -4,6 +4,8 @@ site_description: 福建师范大学非官方Wiki，由百度贴吧吧友共同�
 site_author: 福师大吧吧务组
 repo_url: https://github.com/Xuuyuan/FJNU-Wiki
 edit_uri: edit/main/docs/
+hooks:
+  - hooks/search_compat.py
 theme:
   name: material
   font: false
@@ -95,10 +97,10 @@ markdown_extensions:
       slugify: !!python/object/apply:pymdownx.slugs.slugify {}
 plugins:
   - search:
-      # 中文搜索必须显式声明语言，否则回落到默认的 en：
-      # 索引不分词、查询不分词，整句中文被当成单个 token，任何中文都搜不到
+      # jieba 在构建时分词；校园专用词保持完整，避免查询退化成单字匹配。
       lang:
         - zh
+      jieba_dict_user: search/userdict.txt
   - git-revision-date-localized:
       enable_creation_date: false
       enabled: !ENV [CI, false]
