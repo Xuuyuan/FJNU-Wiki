@@ -14,10 +14,13 @@ jobs:
             sparse-checkout: |
               docs
               mkdocs.yml
+              hooks
+              search
+              requirements.txt
       - uses: actions/setup-python@v4
         with:
           python-version: '3.x'
-      - run: pip install mkdocs mkdocs-material mkdocs-git-revision-date-localized-plugin mkdocs-git-committers-plugin-2 jieba
+      - run: pip install -r requirements.txt
       - run: mkdocs gh-deploy --force
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
