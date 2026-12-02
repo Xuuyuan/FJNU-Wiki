@@ -57,27 +57,27 @@ def main():
                     page.locator('label.md-header__button[for="__search"]').click()
                 field = page.locator("input.md-search__input")
                 expect(field).to_be_enabled()
+                links = page.locator(".md-search-result__link")
                 for query, path, anchor in CASES:
-                    field.fill(query)
+                    # Clear the old results before querying another term.
+                    field.fill("")
                     field.press("ArrowRight")  # Material observes keyup.
-                    links = page.locator(".md-search-result__link")
-                    page.wait_for_timeout(500)
-                    expect(links.first).to_have_attribute("href", re.compile(re.escape(path)))
+                    expect(links).to_have_count(0)
+                    field.fill(query)
+                    field.press("ArrowRight")
+                    expect(links.first).to_have_attribute("href", re.compile(rf"/{re.escape(path)}(?:[?#]|$)"))
                     expected = page.locator(f'.md-search-result__link[href*="{path}"][href$="#{anchor}"]')
                     expect(expected.first).to_be_attached()
-                    # Wait for this query's highlights to finish rendering.
-                    page.wait_for_timeout(300)
                     hrefs = links.evaluate_all("xs => xs.slice(0, 6).map(x => x.href)")
-                    assert any(urlsplit(url).fragment == anchor for url in hrefs), (query, hrefs)
+                    urls = [urlsplit(href) for href in hrefs]
+                    assert any(url.path.endswith(f"/{path}") and url.fragment == anchor for url in urls), (query, hrefs)
                     reports.append({"width": width, "query": query, "first": hrefs[0], "anchor": anchor})
 
                 field.fill("zzzznonexistentfjnu")
                 field.press("ArrowRight")
                 expect(page.locator(".md-search-result__meta")).to_have_text("没有找到符合条件的结果")
-                # Exercise Chinese composition completion and a section click.
-                field.dispatch_event("compositionstart")
+                # Search in Chinese and follow the result to its section.
                 field.fill("宿舍电费")
-                field.dispatch_event("compositionend", {"data": "宿舍电费"})
                 field.press("ArrowRight")
                 target = page.locator('.md-search-result__link[href$="#utility-payment"]')
                 expect(target.first).to_be_visible()

@@ -45,11 +45,13 @@ python tests/search_browser.py site
 
 也可以使用已安装的 Chrome：`python tests/search_browser.py site --channel chrome`。
 截图可通过 `--screenshots <目录>` 保存。GitHub Actions 的 `Search regression`
-工作流在 PR 上运行这些检查，不需要仓库写权限或 GitHub Token。
+工作流在 PR 上先运行单元检查和严格构建，再使用 Ubuntu 运行器预装的 Chrome
+运行浏览器检查。工作流不需要仓库写权限或 GitHub Token。
 
 浏览器检查覆盖 14 组中文、英文和混合查询，分别运行于 1280px 和 390px
-视口，并验证小节跳转、嵌套页面、子路径部署、无结果提示和模拟输入法组合结束。
-这是桌面浏览器的手机尺寸模拟，真实手机输入法可在人工验收时补测。
+视口。每组查询从空结果开始，检查首条结果的页面和前六个链接中的目标小节。
+脚本还验证无结果提示、从嵌套页面点击中文搜索结果跳转到小节，以及子路径部署。
+390px 使用桌面浏览器模拟手机视口，真实手机输入法需单独验证。
 
 ## 升级主题
 
